@@ -1,0 +1,110 @@
+name: uvelirka-demo
+x-app: &app
+  build:
+    context: .
+    target: app
+  environment:
+    DATABASE_URL: postgres://shop:local-demo@db/shop
+    DEMO: "1"
+    HOST: 0.0.0.0
+    HTTPS: "1"
+    BASE_URL: https://localhost:8444
+  depends_on:
+    db:
+      condition: service_healthy
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: shop
+      POSTGRES_USER: shop
+      POSTGRES_PASSWORD: local-demo
+    volumes:
+      - shop-main:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -U shop -d shop"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  api:
+    <<: *app
+    volumes:
+      - monitoring:/shop/.data/monitor:ro
+  monitor:
+    build:
+      context: .
+      target: app
+    restart: unless-stopped
+    depends_on: [web]
+    command: ["node", "server/monitor.js"]
+    environment:
+      MONITOR_URL: https://web
+      NODE_EXTRA_CA_CERTS: /trust/web.crt
+    volumes:
+      - monitoring:/shop/.data/monitor
+      - web-trust:/trust:ro
+  mail-cert:
+    build:
+      context: .
+      target: app
+    command: ["sh", "-ec", "sh scripts/mailpit-cert.sh /tls && cp /tls/smtp.crt /trust/smtp.crt"]
+    volumes:
+      - mail-tls:/tls
+      - mail-trust:/trust
+  mailpit:
+    image: axllent/mailpit:v1.35.1
+    depends_on:
+      mail-cert:
+        condition: service_completed_successfully
+    environment:
+      MP_DATABASE: /data/inbox.db
+      MP_SMTP_TLS_CERT: /tls/smtp.crt
+      MP_SMTP_TLS_KEY: /tls/smtp.key
+      MP_SMTP_REQUIRE_STARTTLS: "true"
+      MP_DISABLE_VERSION_CHECK: "true"
+    volumes:
+      - mail-tls:/tls:ro
+      - inbox:/data
+    ports:
+      - 127.0.0.1:8027:8025
+  worker:
+    <<: *app
+    command: ["node", "server/worker.js"]
+    depends_on:
+      db:
+        condition: service_healthy
+      mailpit:
+        condition: service_started
+    environment:
+      UV_DOCKER_MAIL: "1"
+      AUTO_BACKUP: "1"
+      PGHOST: db
+      PGUSER: shop
+      PGDATABASE: shop
+      PGPASSWORD: local-demo
+      SMTP_URL: smtp://mailpit:1025
+      NODE_EXTRA_CA_CERTS: /trust/smtp.crt
+      MAIL_FROM: shop@example.test
+      DEMO: "1"
+    volumes:
+      - mail-trust:/trust:ro
+      - ./.data/shop-backups:/shop/.data/backups
+    tmpfs:
+      - /run/uv-mail:mode=0700
+  web:
+    build:
+      context: .
+      target: web
+    depends_on: [api]
+    volumes:
+      - web-trust:/trust
+    command: ["sh", "-ec", "cp /etc/nginx/local.crt /trust/web.crt && exec nginx -g 'daemon off;'"]
+    ports:
+      - 127.0.0.1:8444:443
+volumes:
+  shop-main:
+  mail-tls:
+  mail-trust:
+  inbox:
+  web-trust:
+  monitoring:

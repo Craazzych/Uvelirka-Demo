@@ -1,0 +1,34 @@
+{
+  "name": "uvelirka",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc --noEmit && esbuild src/main.tsx --bundle --minify --external:/images/* --outfile=public/app.js",
+    "start": "docker compose up -d --build --wait --wait-timeout 120",
+    "test": "node server/run.js --test tests/*.test.js",
+    "api": "node server/main.js",
+    "worker": "node server/worker.js",
+    "test:browser": "npm run build && node server/run.js tests/browser.js",
+    "test:load": "node server/run.js tests/load.js"
+  },
+  "dependencies": {
+    "@fastify/cookie": "^11.0.2",
+    "@fastify/static": "^8.2.0",
+    "fastify": "^5.3.3",
+    "lucide-react": "^0.515.0",
+    "nodemailer": "^7.0.3",
+    "pg": "^8.16.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "zod": "^3.25.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.53.0",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "esbuild": "^0.25.5",
+    "prettier": "^3.5.0",
+    "typescript": "^5.8.3"
+  }
+}

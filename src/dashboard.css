@@ -1,0 +1,144 @@
+.dash {
+  margin: 24px 0 42px;
+  font-variant-numeric: tabular-nums;
+}
+.dash-head,
+.dash-head > div,
+.dash details a,
+.dash-axis {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.dash-head h2,
+.dash h3 {
+  margin: 0;
+}
+.dash-head > div {
+  background: var(--pale);
+  border-radius: 24px;
+  padding: 4px;
+  gap: 0;
+}
+.dash-head button {
+  background: none;
+  border: none;
+  padding: 7px 13px;
+  font-size: 14px;
+  border-radius: 20px;
+}
+.dash-head button[aria-pressed="true"] {
+  background: var(--green);
+  color: var(--surface, #fff);
+}
+.dash-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr);
+  gap: 16px;
+  margin: 16px 0;
+}
+.dash-card {
+  padding: clamp(16px, 2vw, 28px);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface, #fffefa);
+  min-width: 0;
+}
+.dash strong {
+  display: block;
+  font: bold clamp(28px, 3vw, 40px) Georgia;
+  color: var(--green);
+  margin: 16px 0 6px;
+  overflow-wrap: anywhere;
+}
+.dash output,
+.dash-axis,
+.dash small {
+  font-size: 14px;
+  color: var(--gray);
+}
+.dash-bars {
+  display: flex;
+  height: 136px;
+  margin-top: 18px;
+  background: repeating-linear-gradient(
+    to top,
+    var(--line) 0 1px,
+    transparent 1px 33.33%
+  );
+}
+.dash-bars button {
+  display: flex;
+  align-items: flex-end;
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  border-radius: 0;
+}
+.dash-bars span {
+  min-height: 3px;
+  width: 78%;
+  max-width: 48px;
+  background: var(--green);
+  border-radius: 5px 5px 0 0;
+}
+.dash-bars button[aria-pressed="true"] span {
+  background: #bd8134;
+}
+.dash-axis {
+  gap: 0;
+  margin: 6px 0 16px;
+}
+.dash-axis span {
+  flex: 1;
+  text-align: center;
+  min-width: 0;
+}
+.dash-status {
+  margin: 19px 0;
+}
+.dash-status b {
+  float: right;
+}
+.dash-status progress {
+  display: block;
+  appearance: none;
+  background: var(--pale);
+  border: 0;
+  width: 100%;
+  height: 7px;
+  border-radius: 5px;
+  overflow: hidden;
+  margin-top: 7px;
+}
+.dash-status progress::-webkit-progress-bar {
+  background: var(--pale);
+}
+.dash-status progress::-webkit-progress-value {
+  background: var(--green);
+}
+.dash a,
+.dash summary {
+  cursor: pointer;
+  color: var(--green);
+  font-weight: bold;
+}
+.dash details a {
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+  margin-top: 8px;
+  font-weight: 400;
+}
+.dash details[open] {
+  max-height: 360px;
+  overflow: auto;
+}
+@media (max-width: 760px) {
+  .dash-grid {
+    grid-template-columns: 100%;
+  }
+}
